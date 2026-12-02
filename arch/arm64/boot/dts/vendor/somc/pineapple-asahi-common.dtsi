@@ -70,21 +70,17 @@
 		pinctrl-2 = <>;
 	};
 
-	last_logs@ffcc0000 {
-		compatible = "rd_last_logs";
-		label = "last_logs";
-		memory-region = "log";
-	};
 	egistec_fp {
-		status = "ok";
 		compatible = "fp-egistec";
-		egistec,gpio_reset = <&tlmm 89 0x00>;			// reset gpio pin num
-		egistec,gpio_irq = <&tlmm 92 0x00>;			// irq gpio pin num
-		egistec,gpio_vcc_en= <&pm8550_gpios 9 0x00>;		// vcc enable gpio pin num
-		fp-ctrl-power;						// enable power control
-		fp-gpio-vcc-enable;					// use gpio enable power or not
-		fp-gpio-ext-ldo;					// yodo use regulator pm_humu_bob1
-		pinctrl-names = "egis_rst_high", "egis_rst_low", "egis_vcc_high", "egis_vcc_low", "egis_irq_active", "egis_irq_low";
+		egistec,gpio_reset = <&tlmm 89 0x00>;
+		egistec,gpio_irq = <&tlmm 92 0x00>;
+		egistec,gpio_vcc_en = <&pm8550_gpios 9 0x00>;
+		fp-ctrl-power;
+		fp-gpio-vcc-enable;
+		fp-gpio-ext-ldo;
+		pinctrl-names = "egis_rst_high", "egis_rst_low",
+			        "egis_irq_active", "egis_irq_low",
+			        "egis_vcc_high", "egis_vcc_low";
 		pinctrl-0 = <&EGIS_RST_active>;
 		pinctrl-1 = <&EGIS_RST_sleep>;
 		pinctrl-2 = <&EGIS_VCC_active>;
@@ -95,6 +91,13 @@
 		egis-fp,vcc-voltage = <3400000 3800000>;
 		egis-fp,vcc-current = <1000000>;
 		egis-fp,vcc-max-voltage = <3960000>;
+		status = "ok";
+	};
+
+	last_logs@ffcc0000 {
+		compatible = "rd_last_logs";
+		label = "last_logs";
+		memory-region = "log";
 	};
 };
 
