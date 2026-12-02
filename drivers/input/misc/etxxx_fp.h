@@ -172,6 +172,7 @@ struct egisfp_dev_t
 	int request_irq_done;
 	struct wakeup_source wakeup_source_fp;
 	int ctrl_power;
+	bool vdd_by_gpio;
 	int pwr_by_gpio;
 	int power_enable;
 	int screen_onoff;

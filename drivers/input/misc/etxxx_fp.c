@@ -544,9 +544,12 @@ int do_egisfp_power_onoff(struct egisfp_dev_t *egis_dev, struct egisfp_ioctl_cmd
 		{
 			if (egis_dev->ext_ldo_source)
 				ret |= egisfp_vreg_setup(egis_dev, true, false);
+			if (egis_dev->vdd_by_gpio)
+			{
+				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->vdd_high);
+			}
 			if (egis_dev->pwr_by_gpio)
 			{
-//				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->vdd_high);
 				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->vcc_high);
 				msleep(Rst_on_delay);
 				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->reset_high);
@@ -567,9 +570,12 @@ int do_egisfp_power_onoff(struct egisfp_dev_t *egis_dev, struct egisfp_ioctl_cmd
 		{
 			if (egis_dev->ext_ldo_source)
 				ret |= egisfp_vreg_setup(egis_dev, true, true);
+			if (egis_dev->vdd_by_gpio)
+			{
+				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->vdd_high);
+			}
 			if (egis_dev->pwr_by_gpio)
 			{
-//				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->vdd_high);
 				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->vcc_high);
 				msleep(Rst_on_delay);
 				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->reset_high);
@@ -587,10 +593,12 @@ int do_egisfp_power_onoff(struct egisfp_dev_t *egis_dev, struct egisfp_ioctl_cmd
 		}
 		default:
 		{
-                        ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->irq_low);
+			if (egis_dev->vdd_by_gpio)
+			{
+				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->vdd_low);
+			}
 			if (egis_dev->pwr_by_gpio)
 			{
-//				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->vdd_low);
 				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->vcc_low);
 				msleep(Rst_off_delay);
 				ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->reset_low);
@@ -602,7 +610,7 @@ int do_egisfp_power_onoff(struct egisfp_dev_t *egis_dev, struct egisfp_ioctl_cmd
 			if (egis_dev->ext_ldo_source)
 				ret |= egisfp_vreg_setup(egis_dev, false, false);
 
-//			ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->irq_low);
+			ret |= pinctrl_select_state(egis_dev->pinctrl, egis_dev->irq_low);
 
 			if (ret)
 				goto do_egisfp_power_onoff_failed;
@@ -616,10 +624,15 @@ int do_egisfp_power_onoff(struct egisfp_dev_t *egis_dev, struct egisfp_ioctl_cmd
 	if (egis_dev->pwr_by_gpio)
 	{
 		DEBUG_PRINT(" %s : power_pin value = %d \n", __func__, gpio_get_value(egis_dev->vcc_33v_Pin));
-//		DEBUG_PRINT(" %s : power_pin value = %d \n", __func__, gpio_get_value(egis_dev->vdd_18v_Pin));
 	}
-	else
+	if (egis_dev->vdd_by_gpio)
+	{
+		DEBUG_PRINT(" %s : vdd_pin value = %d \n", __func__, gpio_get_value(egis_dev->vdd_18v_Pin));
+	}
+	if (!IS_ERR_OR_NULL(egis_dev->vcc))
+	{
 		DEBUG_PRINT(" %s : regulator enable = %d output voltage %d \n", __func__, regulator_is_enabled(egis_dev->vcc), regulator_get_voltage(egis_dev->vcc));
+	}
 
 	return ret;
 
@@ -891,7 +904,10 @@ int egisfp_platformfree(struct egisfp_dev_t *egis_dev)
 		if (egis_dev->pwr_by_gpio)
 		{
 			gpio_free(egis_dev->vcc_33v_Pin);
-//			gpio_free(egis_dev->vdd_18v_Pin);
+		}
+		if (egis_dev->vdd_by_gpio)
+		{
+			gpio_free(egis_dev->vdd_18v_Pin);
 		}
 		if (egis_dev->vcc)
 		{
@@ -933,14 +949,6 @@ int egisfp_platforminit(struct egisfp_dev_t *egis_dev)
 						goto egisfp_power_request_fail;
 					}
 					status = gpio_direction_output(egis_dev->vcc_33v_Pin, 0);
-
-/*					status = gpio_request(egis_dev->vdd_18v_Pin, "egis_dev-18v-gpio");
-					if (status < 0)
-					{
-						ERROR_PRINT(" %s : gpio_requset vdd_18v_Pin pin failed \n", __func__);
-						goto egisfp_power_request_fail;
-					}
-					status = gpio_direction_output(egis_dev->vdd_18v_Pin, 0);*/
 				}
 				else
 				{
@@ -968,6 +976,17 @@ int egisfp_platforminit(struct egisfp_dev_t *egis_dev)
 							goto egisfp_power_setup_fail;
 						}
 					}
+				}
+				/* initial 18V power pin */
+				if (egis_dev->vdd_by_gpio)
+				{
+					status = gpio_request(egis_dev->vdd_18v_Pin, "egis_dev-18v-gpio");
+					if (status < 0)
+					{
+						ERROR_PRINT(" %s : gpio_requset vdd_18v_Pin pin failed \n", __func__);
+						goto egisfp_power_request_fail;
+					}
+					status = gpio_direction_output(egis_dev->vdd_18v_Pin, 0);
 				}
 				if (egis_dev->ext_ldo_source)
 				{
@@ -1077,8 +1096,11 @@ int egisfp_platforminit(struct egisfp_dev_t *egis_dev)
 					}
 					if (pinctrl_select_state(egis_dev->pinctrl, egis_dev->vcc_low))
 						goto egisfp_pinctrl_fail;
-					
-/*					egis_dev->vdd_high = pinctrl_lookup_state(egis_dev->pinctrl, "egis_vdd_high");
+				}
+				
+				if (egis_dev->vdd_by_gpio && egis_dev->ctrl_power)
+				{
+					egis_dev->vdd_high = pinctrl_lookup_state(egis_dev->pinctrl, "egis_vdd_high");
 					if (IS_ERR(egis_dev->vdd_high))
 					{
 						status = PTR_ERR(egis_dev->vdd_high);
@@ -1093,7 +1115,7 @@ int egisfp_platforminit(struct egisfp_dev_t *egis_dev)
 						goto egisfp_pinctrl_fail;
 					}
 					if (pinctrl_select_state(egis_dev->pinctrl, egis_dev->vdd_low))
-						goto egisfp_pinctrl_fail;*/
+						goto egisfp_pinctrl_fail;
 				}
 			}
 
@@ -1184,14 +1206,6 @@ int egisfp_parse_dt(struct egisfp_dev_t *egis_dev)
 					ERROR_PRINT(" %s : vcc_33v_pin gpio is invalid \n", __func__);
 					return -ENODEV;
 				}
-
-/*				egis_dev->vdd_18v_Pin = of_get_named_gpio(node, "egistec,gpio_vdd_en", 0);
-				ERROR_PRINT(" %s : vdd_18v_pin gpio num is %d \n", __func__, egis_dev->vdd_18v_Pin);
-				if (!gpio_is_valid(egis_dev->vdd_18v_Pin))
-				{
-					ERROR_PRINT(" %s : vdd_18v_pin gpio is invalid \n", __func__);
-					return -ENODEV;
-				}*/
 			}
 			else
 			{
@@ -1213,6 +1227,17 @@ int egisfp_parse_dt(struct egisfp_dev_t *egis_dev)
 				}
 				INFO_PRINT(" %s : vcc regulator current get %d \n", __func__, current_supply);
 				egis_dev->regulator_current = current_supply;
+			}
+			egis_dev->vdd_by_gpio = of_property_read_bool(node, "fp-gpio-vdd-enable");
+			if (egis_dev->vdd_by_gpio)
+			{
+				egis_dev->vdd_18v_Pin = of_get_named_gpio(node, "egistec,gpio_vdd_en", 0);
+				ERROR_PRINT(" %s : vdd_18v_pin gpio num is %d \n", __func__, egis_dev->vdd_18v_Pin);
+				if (!gpio_is_valid(egis_dev->vdd_18v_Pin))
+				{
+					ERROR_PRINT(" %s : vdd_18v_pin gpio is invalid \n", __func__);
+					return -ENODEV;
+				}
 			}
 			egis_dev->ext_ldo_source = of_property_read_bool(node, "fp-gpio-ext-ldo");
 			if (egis_dev->ext_ldo_source) {
