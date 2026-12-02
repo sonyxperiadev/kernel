@@ -5,10 +5,148 @@
 			linux,code = <KEY_VOLUMEDOWN>;
 		};
 	};
+
+	egistec_fp {
+		compatible = "fp-egistec";
+		egistec,gpio_vcc_en = <&tlmm 106 0x00>;
+		egistec,gpio_vdd_en = <&tlmm 96 0x00>;
+		egistec,gpio_reset = <&tlmm 108 0x00>;
+		egistec,gpio_irq = <&tlmm 111 0x00>;
+		fp-ctrl-power;
+		fp-gpio-vcc-enable;
+		fp-gpio-vdd-enable;
+		pinctrl-names = "egis_rst_high", "egis_rst_low",
+			        "egis_vcc_high", "egis_vcc_low",
+			        "egis_vdd_high", "egis_vdd_low",
+			        "egis_irq_active", "egis_irq_low";
+		pinctrl-0 = <&EGIS_RST_active>;
+		pinctrl-1 = <&EGIS_RST_sleep>;
+		pinctrl-2 = <&EGIS_VCC_active>;
+		pinctrl-3 = <&EGIS_VCC_sleep>;
+		pinctrl-4 = <&EGIS_VDD_active>;
+		pinctrl-5 = <&EGIS_VDD_sleep>;
+		pinctrl-6 = <&EGIS_IRQ_active>;
+		pinctrl-7 = <&EGIS_IRQ_sleep>;
+		egis-fp,vcc-voltage = <3000000 3000000>;
+		egis-fp,vcc-current = <100000>;
+		status = "ok";
+	};
 };
 
 &tlmm {
 	qcom,gpios-reserved = <38>;
+
+	EGIS_VDD_active: EGIS_VDD_active {
+		mux {
+			pins = "gpio96";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio96";
+			drive-strength = <8>;
+			output-high;
+			bias-pull-up;
+		};
+	};
+
+	EGIS_VDD_sleep: EGIS_VDD_sleep {
+		mux {
+			pins = "gpio96";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio96";
+			drive-strength = <8>;
+			output-low;
+			bias-pull-down;
+		};
+	};
+
+	EGIS_VCC_active: EGIS_VCC_active {
+		mux {
+			pins = "gpio106";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio106";
+			drive-strength = <8>;
+			output-high;
+			bias-pull-up;
+		};
+	};
+
+	EGIS_VCC_sleep: EGIS_VCC_sleep {
+		mux {
+			pins = "gpio106";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio106";
+			drive-strength = <8>;
+			output-low;
+			bias-pull-down;
+		};
+	};
+
+	EGIS_RST_active: EGIS_RST_active {
+		mux {
+			pins = "gpio108";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio108";
+			drive-strength = <8>;
+			output-high;
+			bias-pull-up;
+		};
+	};
+
+	EGIS_RST_sleep: EGIS_RST_sleep {
+		mux {
+			pins = "gpio108";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio108";
+			drive-strength = <8>;
+			output-low;
+			bias-pull-down;
+		};
+	};
+	
+	EGIS_IRQ_active: EGIS_IRQ_active {
+		mux {
+			pins = "gpio111";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio111";
+			drive-strength = <2>;
+			bias-pull-up;
+			input-enable;
+		};
+	};
+
+	EGIS_IRQ_sleep: EGIS_IRQ_sleep {
+		mux {
+			pins = "gpio111";
+			function = "gpio";
+		};
+
+		config {
+			pins = "gpio111";
+			drive-strength = <2>;
+			bias-disable;
+			output-low;
+		};
+	};
 };
 
 &icnss {
