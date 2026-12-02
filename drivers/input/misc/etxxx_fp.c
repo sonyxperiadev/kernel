@@ -521,8 +521,7 @@ static int egisfp_vreg_setup(struct egisfp_dev_t *egis_dev, bool enable, bool en
 int do_egisfp_power_onoff(struct egisfp_dev_t *egis_dev, struct egisfp_ioctl_cmd_t *ioctl_data)
 {
 	int ret = 0;
-	//uint32_t power_onoff = ioctl_data->int_mode;	// RBS
-	uint32_t power_onoff = ioctl_data->power_on;	// BIX
+	uint32_t power_onoff = ioctl_data->power_on;
 
 	if (!egis_dev->ctrl_power)
 	{
@@ -793,6 +792,14 @@ long egisfp_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 	case GET_SCREEN_ONOFF:
 		DEBUG_PRINT(" %s : GET_SCREEN_ONOFF \n", __func__);
 		data.int_mode = egis_dev->screen_onoff;
+		if (copy_to_user((int __user *)arg, &data, sizeof(data)))
+		{
+			return -EFAULT;
+		}
+		break;
+	case FP_GET_PROTOCOL:
+		data.int_mode = egis_dev->rbs_platform ? EGIS_PROTOCOL_RBS : EGIS_PROTOCOL_BIX;
+		DEBUG_PRINT(" %s : FP_GET_PROTOCOL %d \n", __func__, data.int_mode);
 		if (copy_to_user((int __user *)arg, &data, sizeof(data)))
 		{
 			return -EFAULT;
@@ -1164,7 +1171,7 @@ egisfp_power_request_fail:
 int egisfp_check_ioctl_permission(struct egisfp_dev_t *egis_dev, unsigned int cmd)
 {
 
-	if (cmd == FP_GET_RESOURCE || cmd == FP_FREE_RESOURCE)
+	if (cmd == FP_GET_RESOURCE || cmd == FP_FREE_RESOURCE || cmd == FP_GET_PROTOCOL)
 	{
 		return 0;
 	}
@@ -1190,6 +1197,9 @@ int egisfp_parse_dt(struct egisfp_dev_t *egis_dev)
 	if (node)
 	{
 		ERROR_PRINT(" %s : %d \n", __func__,__LINE__);
+
+		egis_dev->rbs_platform = of_property_read_bool(node, "egistec,rbs-platform");
+		INFO_PRINT(" %s : protocol %s \n", __func__, egis_dev->rbs_platform ? "RBS" : "BIX");
 
 		egis_dev->ctrl_power = of_property_read_bool(node, "fp-ctrl-power");
 		if (egis_dev->ctrl_power)

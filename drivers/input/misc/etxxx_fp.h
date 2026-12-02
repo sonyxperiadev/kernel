@@ -53,6 +53,15 @@
 #define FP_GET_RESOURCE 0x11
 #define FP_FREE_RESOURCE 0x12
 
+/*
+ * Tells userspace which TZ protocol the sensor of this platform speaks. The answer is
+ * returned in struct egisfp_ioctl_cmd_t.int_mode and comes from the DT flag
+ * "egistec,rbs-platform" (set: RBS, not set: BIX).
+ */
+#define FP_GET_PROTOCOL 0xff
+#define EGIS_PROTOCOL_BIX 0
+#define EGIS_PROTOCOL_RBS 1
+
 #define GET_IO_STUS 0x21
 #define SEND_NAVI_EVENT 0x31
 /* trigger signal initial routine*/
@@ -172,6 +181,7 @@ struct egisfp_dev_t
 	int request_irq_done;
 	struct wakeup_source wakeup_source_fp;
 	int ctrl_power;
+	bool rbs_platform;
 	bool vdd_by_gpio;
 	int pwr_by_gpio;
 	int power_enable;
