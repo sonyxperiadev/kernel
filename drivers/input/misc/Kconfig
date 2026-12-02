@@ -150,6 +150,14 @@ config INPUT_E3X0_BUTTON
 	  To compile this driver as a module, choose M here: the
 	  module will be called e3x0_button.
 
+config INPUT_EGISTEC_FINGERPINT
+	tristate "Egistec fingerprint driver support"
+	help
+	  Say Y here to enable Egistec fingerprint driver support.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called e3x0_button.
+
 config INPUT_PCSPKR
 	tristate "PC Speaker support"
 	depends on PCSPKR_PLATFORM
