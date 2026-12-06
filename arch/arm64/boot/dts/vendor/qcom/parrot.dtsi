@@ -1115,6 +1115,7 @@
 			<&gcc GCC_VIDEO_AHB_CLK>;
 		clock-names = "bi_tcxo", "sleep_clk", "iface";
 		#clock-cells = <1>;
+		#power-domain-cells = <1>;
 		#reset-cells = <1>;
 	};
 
@@ -2770,21 +2771,6 @@
 	clock-names = "ahb_clk";
 	parent-supply = <&VDD_GFX_LEVEL>;
 	qcom,skip-disable-before-sw-enable;
-	status = "ok";
-};
-
-&video_cc_mvs0_gdsc {
-	reg = <0xaaf6004 0x4>;
-	clocks = <&gcc GCC_VIDEO_AHB_CLK>;
-	clock-names = "ahb_clk";
-	parent-supply = <&VDD_CX_LEVEL>;
-	status = "ok";
-};
-
-&video_cc_mvsc_gdsc {
-	clocks = <&gcc GCC_VIDEO_AHB_CLK>;
-	clock-names = "ahb_clk";
-	parent-supply = <&VDD_CX_LEVEL>;
 	status = "ok";
 };
 
