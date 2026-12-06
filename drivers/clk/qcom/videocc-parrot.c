@@ -17,6 +17,7 @@
 #include "clk-branch.h"
 #include "clk-rcg.h"
 #include "common.h"
+#include "gdsc.h"
 #include "reset.h"
 #include "vdd-level.h"
 
@@ -289,6 +290,32 @@ static struct clk_branch video_cc_venus_ahb_clk = {
 	},
 };
 
+static struct gdsc video_cc_mvs0c_gdsc = {
+	.gdscr = 0x5004,
+	.en_rest_wait_val = 0x2,
+	.en_few_wait_val = 0x2,
+	.clk_dis_wait_val = 0x6,
+	.pd = {
+		.name = "video_cc_mvs0c_gdsc",
+	},
+	.pwrsts = PWRSTS_OFF_ON,
+	.flags = POLL_CFG_GDSCR | RETAIN_FF_ENABLE,
+	.supply = "vdd_cx",
+};
+
+static struct gdsc video_cc_mvs0_gdsc = {
+	.gdscr = 0x6004,
+	.en_rest_wait_val = 0x2,
+	.en_few_wait_val = 0x2,
+	.clk_dis_wait_val = 0x6,
+	.pd = {
+		.name = "video_cc_mvs0_gdsc",
+	},
+	.pwrsts = PWRSTS_OFF_ON,
+	.parent = &video_cc_mvs0c_gdsc.pd,
+	.flags = POLL_CFG_GDSCR | RETAIN_FF_ENABLE | HW_CTRL,
+};
+
 static struct clk_regmap *video_cc_parrot_clocks[] = {
 	[VIDEO_CC_IRIS_AHB_CLK] = &video_cc_iris_ahb_clk.clkr,
 	[VIDEO_CC_IRIS_CLK_SRC] = &video_cc_iris_clk_src.clkr,
@@ -301,6 +328,11 @@ static struct clk_regmap *video_cc_parrot_clocks[] = {
 	[VIDEO_CC_TRIG_CLK] = &video_cc_trig_clk.clkr,
 	[VIDEO_CC_VENUS_AHB_CLK] = &video_cc_venus_ahb_clk.clkr,
 	[VIDEO_PLL0] = &video_pll0.clkr,
+};
+
+static struct gdsc *video_cc_parrot_gdscs[] = {
+	[VIDEO_CC_MVS0_GDSC] = &video_cc_mvs0_gdsc,
+	[VIDEO_CC_MVS0C_GDSC] = &video_cc_mvs0c_gdsc,
 };
 
 static const struct qcom_reset_map video_cc_parrot_resets[] = {
@@ -326,6 +358,8 @@ static struct qcom_cc_desc video_cc_parrot_desc = {
 	.num_resets = ARRAY_SIZE(video_cc_parrot_resets),
 	.clk_regulators = video_cc_parrot_regulators,
 	.num_clk_regulators = ARRAY_SIZE(video_cc_parrot_regulators),
+	.gdscs = video_cc_parrot_gdscs,
+	.num_gdscs = ARRAY_SIZE(video_cc_parrot_gdscs),
 };
 
 static const struct of_device_id video_cc_parrot_match_table[] = {
