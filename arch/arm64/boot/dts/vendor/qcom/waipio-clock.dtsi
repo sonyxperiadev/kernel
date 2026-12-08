@@ -440,6 +440,7 @@
 		parent-supply = <&video_cc_mvs1c_gdsc>;
 		qcom,support-hw-trigger;
 		qcom,retain-regs;
+		status = "disabled";
 	};
 
 	video_cc_mvs1c_gdsc: qcom,gdsc@aaf8074 {
@@ -451,5 +452,6 @@
 		clocks = <&clock_gcc GCC_VIDEO_AHB_CLK>;
 		parent-supply = <&VDD_MM_MXC_VOTER_LEVEL>;
 		qcom,retain-regs;
+		status = "disabled";
 	};
 };
