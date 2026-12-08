@@ -57,20 +57,18 @@
 		/* Buses */
 		cvp_cnoc {
 			compatible = "qcom,msm-cvp,bus";
-			label = "cvp-cnoc";
-			qcom,bus-master = <MASTER_APPSS_PROC>;
-			qcom,bus-slave = <SLAVE_VENUS_CFG>;
 			qcom,bus-governor = "performance";
 			qcom,bus-range-kbps = <1000 1000>;
+			interconnects = <&gem_noc MASTER_APPSS_PROC &config_noc SLAVE_VENUS_CFG>;
+			interconnect-names = "eva-cfg";
 		};
 
 		cvp_bus_ddr {
 			compatible = "qcom,msm-cvp,bus";
-			label = "cvp-ddr";
-			qcom,bus-master = <MASTER_VIDEO_PROC>;
-			qcom,bus-slave = <SLAVE_EBI1>;
 			qcom,bus-governor = "performance";
 			qcom,bus-range-kbps = <1000 6533000>;
+			interconnects = <&mmss_noc MASTER_VIDEO_PROC &mc_virt SLAVE_EBI1>;
+			interconnect-names = "eva-ddr";
 		};
 
 		/* MMUs */
