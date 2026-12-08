@@ -2806,6 +2806,7 @@
 #include "data/waipio-ipa.dtsi"
 #include "mmrm/waipio-mmrm.dtsi"
 #include "mmrm/waipio-mmrm-test.dtsi"
+#include "synx/waipio-synx.dtsi"
 #include "video/waipio-vidc.dtsi"
 #include "wlan/waipio-qca6490.dtsi"
 
