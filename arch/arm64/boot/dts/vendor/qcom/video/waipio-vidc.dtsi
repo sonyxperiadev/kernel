@@ -4,7 +4,7 @@
 	#size-cells = <1>;
 
 	msm_vidc: qcom,vidc@aa00000 {
-		compatible = "qcom,sm845--vidc";
+		compatible = "qcom,sm8450-vidc";
 		status = "okay";
 
 		/* IOMMU Config */
@@ -15,8 +15,8 @@
 		interrupts = <GIC_SPI 174 IRQ_TYPE_LEVEL_HIGH>;
 
 		/* Power Domains */
-		power-domains = <&videocc VIDEO_CC_MVS0C_GDSC>,
-				<&videocc VIDEO_CC_MVS0_GDSC>;
+		power-domains = <&clock_videocc VIDEO_CC_MVS0C_GDSC>,
+				<&clock_videocc VIDEO_CC_MVS0_GDSC>;
 		power-domain-names = "iris-ctl", "vcodec";
 
 		/* Clocks */
