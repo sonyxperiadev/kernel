@@ -12,9 +12,12 @@
 		/* LLCC Cache */
 		cache-slice-names = "cvp";
 
-		/* Supply */
-		cvp-supply = <&video_cc_mvs1c_gdsc>;
-		cvp-core-supply = <&video_cc_mvs1_gdsc>;
+		/* Power domains */
+		framework-type = <1>; /* GenPD */
+		power-domains = <&videocc VIDEO_CC_MVS1C_GDSC>,
+			<&videocc VIDEO_CC_MVS1_GDSC>;
+		power-domain-names = "controller_pd", "core_pd";
+		gdsc_has_hw_pc = <0 1>;
 
 		/* Clocks */
 		clock-names = "gcc_video_axi1", "cvp_clk", "core_clk",
