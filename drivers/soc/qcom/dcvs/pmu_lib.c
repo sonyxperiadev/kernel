@@ -1151,6 +1151,40 @@ static const struct kobj_type pmu_settings_ktype = {
 
 };
 
+/*
+ * When the driver is built-in, it can probe before armv8-pmu has
+ * registered the CPU PMU with perf. Until then every PERF_TYPE_RAW
+ * counter fails with -ENOENT, and setup_events() would drop all CPU
+ * events for good. Create a disabled cycle counter on the current CPU
+ * to check that a CPU PMU is available, and return -EPROBE_DEFER if it
+ * is not.
+ */
+static int qcom_pmu_cpu_pmu_registered(void)
+{
+	struct perf_event_attr *attr = alloc_attr();
+	struct perf_event *pevent;
+	int ret = 0;
+
+	if (!attr)
+		return -ENOMEM;
+
+	attr->type = PERF_TYPE_RAW;
+	attr->config = CYCLE_COUNTER_ID;
+	attr->disabled = 1;
+
+	pevent = perf_event_create_kernel_counter(attr, raw_smp_processor_id(),
+						  NULL, NULL, NULL);
+	if (IS_ERR(pevent)) {
+		if (PTR_ERR(pevent) == -ENOENT)
+			ret = -EPROBE_DEFER;
+	} else {
+		perf_event_release_kernel(pevent);
+	}
+
+	kfree(attr);
+	return ret;
+}
+
 static int qcom_pmu_driver_probe(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev, *dev_root;
@@ -1171,6 +1205,10 @@ static int qcom_pmu_driver_probe(struct platform_device *pdev)
 	}
 #endif
 	ret = cpu_logical_to_phys(0);
+	if (ret == -EPROBE_DEFER)
+		return ret;
+
+	ret = qcom_pmu_cpu_pmu_registered();
 	if (ret == -EPROBE_DEFER)
 		return ret;
 
