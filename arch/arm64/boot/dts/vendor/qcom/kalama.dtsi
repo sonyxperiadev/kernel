@@ -2097,6 +2097,7 @@
 		qcom,support-hw-trigger;
 		qcom,retain-regs;
 		qcom,support-cfg-gdscr;
+		status = "disabled";
 	};
 
 	video_cc_mvs1c_gdsc: qcom,gdsc@abf8078 {
@@ -2109,6 +2110,7 @@
 		qcom,gds-timeout = <1500>;
 		qcom,retain-regs;
 		qcom,support-cfg-gdscr;
+		status = "disabled";
 	};
 
 	sdhc2_opp_table: sdhc2-opp-table {
