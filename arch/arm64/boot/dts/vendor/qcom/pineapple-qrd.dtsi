@@ -84,6 +84,9 @@
 	vccq-supply = <&pm_v6c_l1>;
 	vccq-max-microamp = <1200000>;
 
+	qcom,vccq-proxy-vote-supply = <&pm_v6c_l1>;
+	qcom,vccq-proxy-vote-max-microamp = <1200000>;
+
 	/* VDD_PX10 is voted for the ufs_reset_n */
 	qcom,vddp-ref-clk-supply = <&pm_v6c_l3>;
 	qcom,vddp-ref-clk-max-microamp = <100>;
