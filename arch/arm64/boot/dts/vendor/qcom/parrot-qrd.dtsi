@@ -94,6 +94,9 @@
 	vccq-supply = <&L13B>;
 	vccq-max-microamp = <1200000>;
 
+	qcom,vccq-proxy-vote-supply = <&L13B>;
+	qcom,vccq-proxy-vote-max-microamp = <1200000>;
+
 	vccq2-supply = <&L19B>;
 	vccq2-max-microamp = <750000>;
 
