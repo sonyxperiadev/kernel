@@ -77,7 +77,7 @@
 				qcom,mdss-dsi-h-front-porch = <156>;
 				qcom,mdss-dsi-v-back-porch = <8>;
 				qcom,mdss-dsi-v-pulse-width = <8>;
-				qcom,mdss-dsi-v-front-porch = <2393>;
+				qcom,mdss-dsi-v-front-porch = <499>;
 				qcom,mdss-dsi-panel-framerate = <60>;
 				qcom,mdss-dsi-panel-clockrate = <944000000>;
 				qcom,mdss-mdp-transfer-time-us = <7680>;
