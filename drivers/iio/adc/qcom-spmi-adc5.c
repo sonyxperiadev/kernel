@@ -1253,11 +1253,21 @@ static const struct adc5_chan_override adc5_columbia_overrides[] = {
 		SCALE_HW_CALIB_THERM_100K_PU_PM7_COLUMBIA },
 };
 
+static const struct adc5_chan_override adc5_elbe_overrides[] = {
+	{ adc5_chans_pmic, ADC5_GPIO2_100K_PU, IIO_VOLTAGE,
+		SCALE_HW_CALIB_DEFAULT },
+};
+
 static const struct adc5_board_override adc5_board_overrides[] = {
 	{
 		.compatible = "somc,pdx246-generic",
 		.overrides = adc5_columbia_overrides,
 		.num_overrides = ARRAY_SIZE(adc5_columbia_overrides),
+	},
+	{
+		.compatible = "somc,pdx257-generic",
+		.overrides = adc5_elbe_overrides,
+		.num_overrides = ARRAY_SIZE(adc5_elbe_overrides),
 	},
 };
 
