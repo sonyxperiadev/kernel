@@ -1222,12 +1222,86 @@ static const struct of_device_id adc5_match_table[] = {
 };
 MODULE_DEVICE_TABLE(of, adc5_match_table);
 
+/*
+ * Per-board channel overrides. The channel numbers of ADC5 and ADC7
+ * overlap, so each override is bound to the channel table it applies to.
+ */
+struct adc5_chan_override {
+	const struct adc5_channels	*chans;
+	unsigned int			channel;
+	enum iio_chan_type		type;
+	enum vadc_scale_fn_type		scale_fn_type;
+};
+
+struct adc5_board_override {
+	const char				*compatible;
+	const struct adc5_chan_override		*overrides;
+	unsigned int				num_overrides;
+};
+
+static const struct adc5_chan_override adc5_columbia_overrides[] = {
+	{ adc5_chans_pmic, ADC5_AMUX_THM1_100K_PU, IIO_TEMP,
+		SCALE_HW_CALIB_THERM_100K_PU_COLUMBIA },
+	{ adc5_chans_pmic, ADC5_AMUX_THM2_100K_PU, IIO_TEMP,
+		SCALE_HW_CALIB_THERM_100K_PU_COLUMBIA },
+	{ adc5_chans_pmic, ADC5_AMUX_THM3_100K_PU, IIO_TEMP,
+		SCALE_HW_CALIB_THERM_100K_PU_COLUMBIA },
+	{ adc5_chans_pmic, ADC5_GPIO2_100K_PU, IIO_VOLTAGE,
+		SCALE_HW_CALIB_DEFAULT },
+	/* sys-therm-3 */
+	{ adc7_chans_pmic, ADC7_GPIO1_100K_PU, IIO_TEMP,
+		SCALE_HW_CALIB_THERM_100K_PU_PM7_COLUMBIA },
+};
+
+static const struct adc5_board_override adc5_board_overrides[] = {
+	{
+		.compatible = "somc,pdx246-generic",
+		.overrides = adc5_columbia_overrides,
+		.num_overrides = ARRAY_SIZE(adc5_columbia_overrides),
+	},
+};
+
+static const struct adc5_board_override *adc5_get_board_override(void)
+{
+	unsigned int i;
+
+	for (i = 0; i < ARRAY_SIZE(adc5_board_overrides); i++)
+		if (of_machine_is_compatible(adc5_board_overrides[i].compatible))
+			return &adc5_board_overrides[i];
+
+	return NULL;
+}
+
+static void adc5_apply_board_override(const struct adc5_board_override *board,
+				      const struct adc5_channels *chans,
+				      unsigned int channel,
+				      enum iio_chan_type *type,
+				      enum vadc_scale_fn_type *scale_fn_type)
+{
+	const struct adc5_chan_override *ovr;
+	unsigned int i;
+
+	if (!board)
+		return;
+
+	for (i = 0; i < board->num_overrides; i++) {
+		ovr = &board->overrides[i];
+		if (ovr->chans == chans && ovr->channel == channel) {
+			*type = ovr->type;
+			*scale_fn_type = ovr->scale_fn_type;
+			return;
+		}
+	}
+}
+
 static int adc5_get_fw_data(struct adc5_chip *adc)
 {
 	const struct adc5_channels *adc_chan;
 	struct iio_chan_spec *iio_chan;
 	struct adc5_channel_prop prop, *chan_props;
+	const struct adc5_board_override *board;
 	struct fwnode_handle *child;
+	enum iio_chan_type type;
 	unsigned int index = 0;
 	int ret;
 
@@ -1251,6 +1325,8 @@ static int adc5_get_fw_data(struct adc5_chip *adc)
 	if (!adc->data)
 		adc->data = &adc5_data_pmic;
 
+	board = adc5_get_board_override();
+
 	device_for_each_child_node(adc->dev, child) {
 		ret = adc5_get_fw_channel_data(adc, &prop, child, adc->data);
 		if (ret) {
@@ -1258,16 +1334,19 @@ static int adc5_get_fw_data(struct adc5_chip *adc)
 			return ret;
 		}
 
-		prop.scale_fn_type =
-			adc->data->adc_chans[prop.channel].scale_fn_type;
-		*chan_props = prop;
 		adc_chan = &adc->data->adc_chans[prop.channel];
+		type = adc_chan->type;
+		prop.scale_fn_type = adc_chan->scale_fn_type;
+		adc5_apply_board_override(board, adc->data->adc_chans,
+					  prop.channel, &type,
+					  &prop.scale_fn_type);
+		*chan_props = prop;
 
 		iio_chan->channel = prop.channel;
 		iio_chan->datasheet_name = adc_chan->datasheet_name;
 		iio_chan->extend_name = prop.channel_name;
 		iio_chan->info_mask_separate = adc_chan->info_mask;
-		iio_chan->type = adc_chan->type;
+		iio_chan->type = type;
 		iio_chan->address = index;
 		iio_chan++;
 		chan_props++;
