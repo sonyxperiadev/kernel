@@ -2361,7 +2361,7 @@ static const struct adsp_data parrot_adsp_resource = {
 	.sysmon_name = "adsp",
 	.ssctl_id = 0x14,
 	.uses_elf64 = true,
-	.auto_boot = false,
+	.auto_boot = true,
 };
 
 static const struct adsp_data parrot_cdsp_resource = {
