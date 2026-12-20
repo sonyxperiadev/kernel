@@ -10,7 +10,6 @@ ELBE = struct(
     modules = [
         # keep sorted
         "arch/arm64/gunyah/gh_arm_drv.ko",
-        "drivers/base/regmap/qti-regmap-debugfs.ko",
         "drivers/bus/mhi/devices/mhi_dev_dtr.ko",
         "drivers/bus/mhi/devices/mhi_dev_uci.ko",
         "drivers/bus/mhi/host/mhi.ko",
@@ -78,7 +77,6 @@ ELBE = struct(
         "drivers/power/reset/reboot-mode.ko",
         "drivers/power/supply/qti_battery_charger.ko",
         "drivers/pwm/pwm-qti-lpg.ko",
-        "drivers/regulator/debug-regulator.ko",
         "drivers/regulator/proxy-consumer.ko",
         "drivers/regulator/qcom-amoled-regulator.ko",
         "drivers/regulator/qcom_pm8008-regulator.ko",
@@ -159,7 +157,6 @@ ELBE = struct(
         "drivers/thermal/qcom/qti_thermal_vendor_hooks.ko",
         "drivers/thermal/qcom/qti_userspace_cdev.ko",
         "drivers/thermal/qcom/sdpm_clk.ko",
-        "drivers/thermal/qcom/thermal_config.ko",
         "drivers/thermal/qcom/thermal_pause.ko",
         "drivers/tty/hvc/hvc_gunyah.ko",
         "drivers/tty/serial/msm_geni_serial.ko",
@@ -181,7 +178,6 @@ ELBE = struct(
         "drivers/virt/gunyah/gh_irq_lend.ko",
         "drivers/virt/gunyah/gh_mem_notifier.ko",
         "drivers/virt/gunyah/gh_msgq.ko",
-        "drivers/virt/gunyah/gh_panic_notifier.ko",
         "drivers/virt/gunyah/gh_rm_booster.ko",
         "drivers/virt/gunyah/gh_rm_drv.ko",
         "drivers/virt/gunyah/gh_virt_wdt.ko",

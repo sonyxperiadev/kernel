@@ -11,8 +11,6 @@ gdsc-regulator.ko
 gcc-parrot.ko
 dispcc-parrot.ko
 msm_drm.ko
-gcc-sm4450.ko
-dispcc-sm4450.ko
 sched-walt.ko
 sched-walt-debug.ko
 qcom_wdt_core.ko
@@ -32,17 +30,14 @@ icc-bcm-voter.ko
 icc-debug.ko
 qnoc-qos.ko
 qnoc-parrot.ko
-qnoc-ravelin.ko
 iommu-logger.ko
 mem_buf_dev.ko
 mem_buf.ko
-minidump.ko
 msm_dma_iommu_mapping.ko
 ns.ko
 pinctrl-msm.ko
 pinctrl-parrot.ko
 pinctrl-spmi-gpio.ko
-pinctrl-ravelin.ko
 qcom_cpu_vendor_hooks.ko
 qcom-dload-mode.ko
 qcom_dma_heaps.ko
@@ -60,7 +55,6 @@ stub-regulator.ko
 cqhci.ko
 sdhci-msm.ko
 phy-qcom-ufs.ko
-phy-qcom-ufs-qrbtc-sdm845.ko
 ufs-qcom.ko
 sg.ko
 phy-msm-snps-hs.ko
@@ -69,7 +63,6 @@ dwc3-msm.ko
 eud.ko
 ucsi_qti_glink.ko
 phy-qcom-ufs-qmp-v4-waipio.ko
-debug-regulator.ko
 gh_arm_drv.ko
 gh_dbl.ko
 rpmh-regulator.ko
@@ -82,7 +75,6 @@ pm8941-pwrkey.ko
 spmi-pmic-arb.ko
 qpnp-power-on.ko
 qcom-reboot-reason.ko
-qti-regmap-debugfs.ko
 regmap-spmi.ko
 rtc-pm8xxx.ko
 ufshcd-crypto-qti.ko
@@ -94,12 +86,9 @@ gunyah-msgq.ko
 qcom_ice.ko
 qcom_llcc_pmu.ko
 gunyah_loader.ko
-debug_symbol.ko
 mem_buf_msgq.ko
 gunyah.ko
 mdt_loader.ko
 qcom-ipcc.ko
 nvmem_qfprom.ko
 cqhci-crypto-qti.ko
-dcc_v2.ko
-memory_dump_v2.ko

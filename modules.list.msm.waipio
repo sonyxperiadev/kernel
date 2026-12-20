@@ -27,7 +27,6 @@ sched-walt.ko
 clk-qcom.ko
 clk-dummy.ko
 clk-rpmh.ko
-debug-regulator.ko
 proxy-consumer.ko
 rpmh-regulator.ko
 qti-fixed-regulator.ko
