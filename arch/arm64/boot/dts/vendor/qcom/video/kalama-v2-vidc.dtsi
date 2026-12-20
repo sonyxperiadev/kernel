@@ -1,5 +1,0 @@
-#include "kalama-vidc.dtsi"
-
-&msm_vidc {
-	compatible = "qcom,sm8550-vidc-v2";
-};
