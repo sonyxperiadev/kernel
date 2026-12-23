@@ -100,7 +100,6 @@ static const struct vadc_map_pt adcmap_100k_104ef_104fb_1875_vref[] = {
 	{ 46,	125000 },
 };
 
-#if IS_ENABLED(CONFIG_ARCH_SONY_COLUMBIA)
 /*
  * Voltage to temperature table for SomC Columbia with
 
@@ -274,7 +273,6 @@ static const struct vadc_map_pt adcmap_100k_1875_vref_columbia[] = {
 	{ 48,	124000 },
 	{ 47,	125000 },
 };
-#endif
 
 /*
  * Voltage to temperature table for 100k pull up for bat_therm with
@@ -772,7 +770,6 @@ static const struct vadc_map_pt adcmap_gen3_batt_therm_100k[] = {
 	{ 6060,    980 }
 };
 
-#if IS_ENABLED(CONFIG_ARCH_SONY_COLUMBIA)
 /*
  * Resistance to temperature table for sys-therm-3 for SoMC Columbia.
 
@@ -945,7 +942,6 @@ static const struct vadc_map_pt adcmap_sys_therm_100k_columbia[] = {
    { 2634,	124000 },
    { 2561,	125000 }
 };
-#endif
 
 static const struct u32_fract adc5_prescale_ratios[] = {
 	{ .numerator =  1, .denominator =  1 },
@@ -997,7 +993,6 @@ static int qcom_vadc_scale_hw_calib_batt_therm_100(
 				const struct u32_fract *prescale,
 				const struct adc5_data *data,
 				u16 adc_code, int *result_mdec);
-#if IS_ENABLED(CONFIG_ARCH_SONY_COLUMBIA)
 /* other sys therm */
 static int qcom_vadc_scale_hw_calib_therm_100_columbia(
 				const struct u32_fract *prescale,
@@ -1008,7 +1003,6 @@ static int qcom_vadc_scale_hw_calib_sys_therm_100_columbia(
 				const struct u32_fract *prescale,
 				const struct adc5_data *data,
 				u16 adc_code, int *result_mdec);
-#endif
 static int qcom_vadc_scale_hw_calib_batt_therm_30(
 				const struct u32_fract *prescale,
 				const struct adc5_data *data,
@@ -1089,12 +1083,10 @@ static struct qcom_adc5_scale_type scale_adc5_fn[] = {
 	[SCALE_HW_CALIB_XOTHERM] = {qcom_vadc_scale_hw_calib_therm},
 	[SCALE_HW_CALIB_THERM_100K_PU_PM7] = {
 					qcom_vadc7_scale_hw_calib_therm},
-#if IS_ENABLED(CONFIG_ARCH_SONY_COLUMBIA)
 	[SCALE_HW_CALIB_THERM_100K_PU_COLUMBIA] = {
 					qcom_vadc_scale_hw_calib_therm_100_columbia},
 	[SCALE_HW_CALIB_THERM_100K_PU_PM7_COLUMBIA] = {
 					qcom_vadc_scale_hw_calib_sys_therm_100_columbia},
-#endif
 	[SCALE_HW_CALIB_PMIC_THERM] = {qcom_vadc_scale_hw_calib_die_temp},
 	[SCALE_HW_CALIB_PMIC_THERM_PM7] = {
 					qcom_vadc7_scale_hw_calib_die_temp},
@@ -1328,7 +1320,6 @@ static int qcom_vadc7_scale_hw_calib_therm(
 	return 0;
 }
 
-#if IS_ENABLED(CONFIG_ARCH_SONY_COLUMBIA)
 static int qcom_vadc_scale_hw_calib_therm_100_columbia(
 				const struct u32_fract *prescale,
 				const struct adc5_data *data,
@@ -1370,7 +1361,6 @@ static int qcom_vadc_scale_hw_calib_sys_therm_100_columbia(
 
 	return 0;
 }
-#endif
 
 static int qcom_vadc_scale_hw_calib_current_raw(
 				const struct u32_fract *prescale,

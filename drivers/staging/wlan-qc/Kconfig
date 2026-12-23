@@ -1,5 +1,0 @@
-config QCA_CLD_WLAN
-	tristate "Qualcomm Atheros CLD WLAN module"
-	default n
-	help
-	  Add support for the Qualcomm Atheros CLD WLAN module.
